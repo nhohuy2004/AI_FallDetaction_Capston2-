@@ -268,6 +268,13 @@ def create_app(
         persist_result(final_result)
 
         prediction_data = prediction_to_dict(prediction)
+        activity_probs: dict | None = None
+        if prediction.activity_probabilities is not None:
+            from fallguard.domain.enums import ActivityLabel
+            activity_probs = {
+                label.name: float(p)
+                for label, p in zip(ActivityLabel, prediction.activity_probabilities, strict=False)
+            }
         return {
             "camera_id": request.camera_id,
             "person_id": request.person_id,
@@ -285,6 +292,10 @@ def create_app(
             "latency_ms": prediction.latency_ms,
             "evidence": list(dict.fromkeys([*prediction.evidence, *event.evidence])),
             "timestamp_ms": prediction.timestamp_ms,
+            "detected_activity": (
+                prediction.activity.name if prediction.activity is not None else None
+            ),
+            "activity_probabilities": activity_probs,
         }
 
     @application.post("/v1/predict/video", tags=["inference"])

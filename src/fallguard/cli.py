@@ -953,6 +953,9 @@ def _runtime_components(
 
 
 def _default_checkpoint() -> Path:
+    activity_ckpt = Path("artifacts/urfd_activity_v1/best.pt")
+    if activity_ckpt.is_file():
+        return activity_ckpt
     return Path("artifacts/urfd_preview_gru/best.pt")
 
 

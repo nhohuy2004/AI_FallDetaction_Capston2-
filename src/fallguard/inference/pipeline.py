@@ -135,6 +135,8 @@ class InferencePipeline:
                     model_version=prediction.model_version,
                     latency_ms=prediction.latency_ms,
                     evidence=prediction.evidence,
+                    activity=prediction.activity,
+                    activity_probabilities=prediction.activity_probabilities,
                 )
             event = self.state_machine.update(prediction, pose)
             self.latest_prediction = prediction
@@ -197,6 +199,8 @@ class InferencePipeline:
                 model_version=prediction.model_version,
                 latency_ms=prediction.latency_ms,
                 evidence=prediction.evidence,
+                activity=prediction.activity,
+                activity_probabilities=prediction.activity_probabilities,
             )
         event = self.state_machine.update(prediction, final)
         self.latest_prediction = prediction
@@ -503,12 +507,18 @@ class InferencePipeline:
         state_text = event.state.value if event is not None else "WARMING_UP"
         fall_probability = prediction.fall_probability if prediction is not None else 0.0
         posture = prediction.posture.name if prediction is not None else "-"
+        activity_text = (
+            prediction.activity.name
+            if prediction is not None and prediction.activity is not None
+            else None
+        )
         color = (68, 211, 122)
         if event is not None and event.risk_level.value == "HIGH":
             color = (72, 72, 239)
         elif event is not None and event.risk_level.value == "MEDIUM":
             color = (66, 183, 245)
-        cv2.rectangle(canvas, (16, 16), (365, 105), (13, 20, 31), -1)
+        box_bottom = 130 if activity_text is not None else 105
+        cv2.rectangle(canvas, (16, 16), (365, box_bottom), (13, 20, 31), -1)
         cv2.putText(
             canvas,
             f"STATE  {state_text}",
@@ -529,6 +539,17 @@ class InferencePipeline:
             1,
             cv2.LINE_AA,
         )
+        if activity_text is not None:
+            cv2.putText(
+                canvas,
+                f"Activity {activity_text}",
+                (30, 112),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.55,
+                (180, 220, 255),
+                1,
+                cv2.LINE_AA,
+            )
         return canvas
 
 

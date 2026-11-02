@@ -66,6 +66,9 @@ class ModelConfig(BaseModel):
     dropout: float = Field(0.30, ge=0.0, lt=1.0)
     posture_classes: int = Field(3, ge=2)
     posture_loss_weight: float = Field(0.30, ge=0.0)
+    # 0 = disabled (backward compatible); 6 = ActivityLabel enum size
+    num_activity_classes: int = Field(0, ge=0)
+    activity_loss_weight: float = Field(0.20, ge=0.0)
 
 
 class TrainingConfig(BaseModel):

@@ -100,6 +100,9 @@ class SkeletonPredictResponse(BaseModel):
     latency_ms: float
     evidence: list[str]
     timestamp_ms: int
+    # Activity recognition fields — None when model has no activity head
+    detected_activity: str | None = None
+    activity_probabilities: dict[str, float] | None = None
 
 
 class EventListResponse(BaseModel):
