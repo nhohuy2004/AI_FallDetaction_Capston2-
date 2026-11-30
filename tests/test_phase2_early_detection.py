@@ -11,14 +11,15 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from pydantic import ValidationError
 
 from fallguard.config import EventDetectionConfig
 from fallguard.domain import PoseFrame, PostureLabel
 from fallguard.domain.types import Prediction
+from fallguard.inference import DummyClassifier
 from fallguard.inference.buffer import CausalSequenceBuffer
 from fallguard.inference.pipeline import InferencePipeline
 from fallguard.inference.state_machine import FallStateMachine
-from fallguard.inference import DummyClassifier
 
 
 def _make_frame(index: int, timestamp_ms: int | None = None) -> PoseFrame:
@@ -216,7 +217,7 @@ def test_state_machine_no_false_confirm_on_brief_fall_signal():
         sm.update(pred)
     for i in range(40):
         pred = _make_prediction(0.01, PostureLabel.UPRIGHT, (3 + i) * 50)
-        event = sm.update(pred)
+        sm.update(pred)
 
     assert sm.state in (SystemState.NORMAL, SystemState.RECOVERED)
 
@@ -246,7 +247,7 @@ def test_state_machine_recovery_after_confirmed_fall():
     # Now recover with upright posture
     for i in range(25):
         ts = (25 + i) * 50
-        event = sm.update(_make_prediction(0.01, PostureLabel.UPRIGHT, ts))
+        sm.update(_make_prediction(0.01, PostureLabel.UPRIGHT, ts))
 
     assert sm.state is SystemState.RECOVERED
 
@@ -297,5 +298,5 @@ def test_event_detection_config_min_frames_set():
 
 
 def test_event_detection_config_min_frames_negative_raises():
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         EventDetectionConfig(min_frames_for_prediction=-1)

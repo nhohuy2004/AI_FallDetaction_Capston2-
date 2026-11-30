@@ -16,13 +16,12 @@ import numpy as np
 import pytest
 import torch
 
+from fallguard.data.urfd import derive_activity_labels
 from fallguard.domain.enums import ActivityLabel, PostureLabel
 from fallguard.domain.types import Prediction
 from fallguard.models.temporal import MultiTaskTemporalModel, TemporalOutput
-from fallguard.training.losses import ACTIVITY_IGNORE_INDEX, LossOutput, MultiTaskLoss
 from fallguard.training.data import WindowDataset
-from fallguard.data.urfd import derive_activity_labels
-
+from fallguard.training.losses import ACTIVITY_IGNORE_INDEX, LossOutput, MultiTaskLoss
 
 # ---------------------------------------------------------------------------
 # ActivityLabel enum
@@ -124,7 +123,6 @@ def test_loss_without_activity_head_activity_none():
     event_logits = torch.randn(4)
     posture_targets = torch.randint(0, 3, (4,))
     event_targets = torch.randint(0, 2, (4,)).float()
-    output = torch.nn.Module.__new__(torch.nn.Module)  # dummy
     # Use 4-arg style (no activity)
     result = loss_fn(posture_logits, event_logits, posture_targets, event_targets)
     assert isinstance(result, LossOutput)

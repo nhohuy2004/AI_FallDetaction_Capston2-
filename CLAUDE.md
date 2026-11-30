@@ -24,8 +24,18 @@ pytest                                             # full suite
 pytest tests/test_inference_pipeline.py            # one file
 pytest tests/test_api.py::test_name -q             # one test
 pytest -m "not slow"                               # markers: integration, slow (--strict-markers)
-ruff check .                                       # line-length 100, rules E,F,I,UP,B,SIM
+ruff check .                                       # line-length 100, rules E,F,I,UP,B,SIM; the baseline is clean, keep it so
 ```
+
+Tool shells (Claude Code) do not have the venv activated: call `.\.venv\Scripts\pytest.exe`, `ruff.exe`, `fallguard.exe`, `python.exe` directly. Last full verification (2026-11-30): 368 passed, 2 skipped (FK checks are PostgreSQL-only), ruff clean. To run the DB tests against the Docker PostgreSQL instead of `pgserver`:
+
+```powershell
+docker compose up -d                               # postgres:16 + adminer (http://127.0.0.1:8081)
+$env:FALLGUARD_TEST_DATABASE_URL="postgresql+psycopg://fallguard:fallguard_dev_password@127.0.0.1:5432/fallguard"
+pytest
+```
+
+`fallguard demo` on CUDA finishes and writes all artifacts but the process then exits with `0xC0000409` (a teardown crash; present on committed code, absent with `CUDA_VISIBLE_DEVICES=-1`). Judge the demo by its output files, not its exit code.
 
 Main workflow (all through the Typer CLI `fallguard` → `src/fallguard/cli.py`):
 
@@ -73,10 +83,12 @@ fallguard telegram discover | test
 - **Database** (`fallguard/db/`): `schema.py` is the single source of truth (9 normalised tables, CHECK/FK constraints, comments) for PostgreSQL and SQLite; `store.py::SqlStore` (SQLAlchemy Core) implements everything the app used to get from the old flat SQLite store, and `SQLiteEventStore` is a thin wrapper that also upgrades an old `runtime/fallguard.db` in place. `FALLGUARD_DATABASE_URL` selects PostgreSQL (`docker-compose.yml`, `db/schema.sql` is GENERATED: `fallguard db schema > db/schema.sql`, a test checks drift). Every instant is stored as UTC (SQLite drops offsets). Tests run on SQLite and a real PostgreSQL via `pgserver` (`tests/conftest.py::make_store`; set `FALLGUARD_TEST_DATABASE_URL` to use the Docker container, each test works in its own schema). Don't add SQL built from user text.
 - **Ask FallGuard** (`fallguard/chat/engine.py`, `analysis/insights.py`, `api/insights.py`): a rules-based planner (intent + parameters -> fixed parameterised queries), bilingual, not an LLM. Charts and chatbot share `insights.overview/event_timeline`, so their numbers always agree. Per-frame telemetry (`event_samples`, incl. the always-on `pose_motion`) is recorded by `LiveMonitor` and the video-upload path (`db/telemetry.py`).
 - **UI**: every page uses the shared shell (`web/assets/shell.js`: nav, status pill showing the DB backend, footer) and `charts.js` (dependency-free responsive SVG). `scripts/insights_ui_test.py` measures cross-page consistency and cross-checks chatbot/KPI numbers against SQL (needs `FG_DB_URL`).
-- Environment: Docker Desktop and WSL are installed but the engine needs one Windows reboot; `scripts/dev_postgres.py` runs a real PostgreSQL 16 without Docker.
+- Environment: the Docker engine works (verified after the Windows reboot); `docker compose up -d` gives PostgreSQL 16. `scripts/dev_postgres.py` runs one without Docker. `scripts/seed_demo_data.py` refuses to run without `--url` (add `--clear` to replace earlier `FALL-DEMO-*` rows). The smoke scripts leave real events behind, so point them at a server using a throw-away `paths.runtime_dir` copy of the config.
 - Uploaded-video alerts deliberately skip escalation (offline analysis of a recorded clip).
 - `configs/risk_v1.yaml` enables all of it. `scripts/evaluate_features.py` re-measures baseline vs context-aware settings; its JSON lands in git-ignored `artifacts/feature_eval/`. See `docs/fallguard_ai_2/06_feature_upgrade_report_vi.md`.
-- `scripts/ui_smoke_test.py` clicks through the live dashboard in headless Edge (needs a running server and Edge with `--remote-debugging-port=9222`; see its docstring).
+- `scripts/ui_smoke_test.py` clicks through the live dashboard in headless Edge (needs a running server and Edge with `--remote-debugging-port=9222`; see its docstring). `insights_ui_test.py` needs a seeded DB, otherwise it dies with a bare `StopIteration`. `call_smoke_test.py` fails 3-5 of 32 checks (no remote video, camera toggle) whenever Edge starts WITHOUT its fake camera: `getUserMedia({video:true})` then throws `NotFoundError` and `call.js` silently falls back to audio-only. Seen after reboots, even with a fresh `--user-data-dir`. Check with `navigator.mediaDevices.enumerateDevices()` (it must list `videoinput:fake_device_0`), restart Edge (kill the `--remote-debugging-port=9222` process; e.g. add `--disable-gpu`) and rerun. It is an Edge environment problem, not a call bug (32/32 on 3 reruns once the camera exists). Separately, with the camera fine, the check "'Đã kiểm tra' during the call resolves the alert" failed twice in a row right after `ui_smoke_test.py` (server had stored the resolution; the dashboard banner only reacts when the resolved event id equals its current alert, see `resolveBanner` in `app.js`), then passed 7 of 7 later runs. Cause not pinned down: rerun before suspecting the product.
+- `tests/conftest.py` clears `FALLGUARD_DATABASE_URL` for every test. Before that, one CLI test wrote a stray row into the real PostgreSQL and failed whenever the variable was set in the shell.
+- `fallguard infer video ... --output <dir>` keeps results out of `runtime/results`; it does not touch `runtime/fallguard.db`. Short URFD clips (about 2 s) need `artifacts/urfd_early_w10/best.pt` + `configs/early_w10.yaml`; the w=40 `urfd_activity_v1` model gives them only 1-2 predictions and misses the fall.
 - When trying the server locally, set `FALLGUARD_TELEGRAM_ENABLED=false`: `.env` holds a real bot token and a confirmed fall would message real chats.
 
 **Serving** (`api/`, `notifications/`, `web/`): `api/main.py::create_app` exposes FastAPI endpoints for skeleton and video prediction, events, and feedback. It persists to SQLite (`api/store.py`, `runtime/fallguard.db`), sends optional webhooks (`api/webhook.py`), and sends Telegram alerts with annotated snapshots on `CONFIRMED_FALL` (`notifications/telegram.py`). The dashboard in `web/` is vanilla JS with no build step.

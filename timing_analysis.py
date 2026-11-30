@@ -1,10 +1,9 @@
 """Phase 2 timing analysis: measure actual fall detection latency components."""
+# ruff: noqa: E402
 import json
-import numpy as np
 import time
-import torch
-from pathlib import Path
-from collections import defaultdict
+
+import numpy as np
 
 print("=" * 70)
 print("PHASE 2: TIMING ANALYSIS")
@@ -12,8 +11,8 @@ print("=" * 70)
 
 # ── 1. COMPONENT LATENCIES ────────────────────────────────────────────────────
 print("\n[1] Per-component inference latency (CPU, window_size=40, features=239):")
-from fallguard.models.predictor import TemporalPredictor
 from fallguard.features.preprocessing import build_frame_features
+from fallguard.models.predictor import TemporalPredictor
 
 predictor = TemporalPredictor.from_checkpoint("artifacts/urfd_activity_v1/best.pt", device="cpu")
 

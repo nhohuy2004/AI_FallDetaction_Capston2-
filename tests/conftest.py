@@ -16,6 +16,15 @@ from fallguard.db import SQLiteEventStore, SqlStore
 BACKENDS = ["sqlite-memory", "sqlite-file", "postgres"]
 
 
+@pytest.fixture(autouse=True)
+def _isolate_database_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A developer's FALLGUARD_DATABASE_URL must never redirect a test to a real database.
+
+    Tests that need PostgreSQL pass the URL explicitly (``postgres_url``)."""
+
+    monkeypatch.delenv("FALLGUARD_DATABASE_URL", raising=False)
+
+
 @pytest.fixture(scope="session")
 def postgres_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     """URL of a PostgreSQL server: ``FALLGUARD_TEST_DATABASE_URL`` (e.g. the Docker container)
