@@ -64,7 +64,7 @@ Các quy tắc cốt lõi:
 | D2 | Tải video lên dashboard | Trang chủ, biểu mẫu chọn file rồi bấm "Phân tích video" / `POST /v1/predict/video` | Phân tích file có sẵn, hậu kiểm | Có test tự động, chưa thử tay |
 | D3 | Ask FallGuard và phân tích | `/ask`, `/analytics`, `/event/<id>` | Hỏi đáp và biểu đồ trên dữ liệu thật | Đã chạy |
 | D4 | Gọi video một chạm | Nút "Gọi video", trang `/home` | Người chăm sóc gọi vào phòng sau cảnh báo | Đã chạy (camera giả của Edge) |
-| E | Telegram | `fallguard telegram discover` / `test` | Lấy chat id, gửi tin thử | Chưa chạy |
+| E | Telegram | `fallguard telegram discover` / `test` | Lấy chat id, gửi tin thử | `test` đã chạy ngày 01/12/2026, gửi thành công tới 1 chat. Cảnh báo ngã thật (tải video fall-19 lên) đã gửi, chưa xác nhận bên nhận. `discover` và nút bấm trong tin chưa chạy |
 | F | Cơ sở dữ liệu | `docker compose up -d`, `fallguard db ...` | Dùng PostgreSQL thay SQLite | Đã chạy |
 | G | Quy trình huấn luyện thật | `fallguard data ...`, `train`, `calibrate`, `evaluate` | Huấn luyện lại, đánh giá trên URFD | Chưa chạy lại |
 | H | Kiểm thử | `ruff`, `pytest`, các script smoke | Xác nhận không hỏng | Đã chạy |

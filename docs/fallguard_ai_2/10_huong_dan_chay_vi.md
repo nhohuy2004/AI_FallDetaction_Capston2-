@@ -187,7 +187,8 @@ Những gì đã kiểm chứng:
 Những gì chưa ổn hoặc chưa kiểm tra:
 - Test gọi video và dashboard đã đạt 32/32 và 36/36 nhiều lần, nhưng một kiểm tra của test gọi video có lúc lỗi rồi tự hết, chưa rõ nguyên nhân.
 - Câu trả lời của chatbot "vì sao" lẫn tiếng Việt và tiếng Anh.
-- Chưa chạy lại `train`, `calibrate`, `evaluate` trên URFD thật và chưa thử Telegram thật hay camera thật trong lần kiểm thử này.
+- Chưa chạy lại `train`, `calibrate`, `evaluate` trên URFD thật và chưa thử camera thật trong lần kiểm thử này.
+- Telegram: lệnh `fallguard telegram test` gửi thành công tới 1 chat (01/12/2026). Một cảnh báo ngã thật đã gửi khi tải video fall-19 lên, log không báo lỗi nhưng chưa xác nhận bên nhận đã thấy tin. Các nút bấm trong tin (Đã kiểm tra, Gọi video) và tin nhắc leo thang chưa được thử tay.
 - API không có xác thực, nên không mở ra ngoài mạng nội bộ. Cuộc gọi video ngoài `localhost` cần https.
 - Đây là nguyên mẫu nghiên cứu. Các số liệu ở trên là mẫu nhỏ, không dùng để khẳng định độ chính xác của mô hình, và báo cáo kết quả phải ghi là đánh giá theo cả chuỗi video (cross-sequence), không phải theo người (cross-subject).
 
