@@ -414,7 +414,7 @@ function drawChart() {
   ctx.clearRect(0, 0, width, height);
   const pad = 6;
   const y = (value) => height - pad - Math.min(1, Math.max(0, value)) * (height - pad * 2);
-  ctx.strokeStyle = "rgba(188,214,224,.12)";
+  ctx.strokeStyle = "rgba(20,50,80,.14)";
   ctx.setLineDash([4, 4]);
   [0.5, 0.86].forEach((level) => { ctx.beginPath(); ctx.moveTo(0, y(level)); ctx.lineTo(width, y(level)); ctx.stroke(); });
   ctx.setLineDash([]);
@@ -435,8 +435,8 @@ function drawChart() {
     });
     ctx.stroke();
   };
-  trace("r", 100, "#f4ba62");
-  trace("p", 1, "#52e0aa");
+  trace("r", 100, "#b7791f");
+  trace("p", 1, "#0a8f63");
 }
 
 function restorePendingAlert(alerts, escalations) {
