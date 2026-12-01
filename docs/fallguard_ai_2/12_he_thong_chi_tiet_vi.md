@@ -267,7 +267,7 @@ Test giao diện bằng Edge headless (cổng debug 9222, camera giả) cần m�
 | `scripts\call_smoke_test.py` | Cuộc gọi WebRTC thật giữa hai tab Edge | 32/32 (có lúc 1 kiểm tra chập chờn) |
 | `scripts\insights_ui_test.py` | Chatbot, biểu đồ, trang sự kiện, đối chiếu số liệu với SQL (cần `FG_DB_URL` và dữ liệu demo) | 34/34 |
 | `scripts\evaluate_features.py` | So sánh baseline và cài đặt có ngữ cảnh | Chưa chạy |
-| `scripts\call_stress_test.py` | Gọi video dồn dập | Chưa chạy |
+| `scripts\call_stress_test.py` | Gọi video dồn dập (cần `calls.ring_timeout_seconds: 8` và `FALLGUARD_CALLS_SECRET` cố định) | 23/23 và 7/7 cho phần khởi động lại server giữa cuộc gọi (chạy ngày 01/12) |
 
 Nếu Edge khởi động thiếu camera giả, test gọi video lỗi 3-5 kiểm tra; kiểm tra bằng `navigator.mediaDevices.enumerateDevices()` (phải có `videoinput:fake_device_0`) và mở lại Edge (thêm `--disable-gpu`).
 
